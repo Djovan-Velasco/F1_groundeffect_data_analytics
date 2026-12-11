@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from pathlib import Path
 
 st.set_page_config(page_title="F1 Ground-Effect Era Explorer (2022–2025)", layout="wide")
 
@@ -10,15 +11,8 @@ st.set_page_config(page_title="F1 Ground-Effect Era Explorer (2022–2025)", lay
 # --- Database Connection ---
 @st.cache_resource
 def get_engine():
-    url = URL.create(
-        drivername="mysql+pymysql",
-        username="root",
-        password=os.getenv("MYSQL_PASSWORD", "DLVbruins!#05"),
-        host="localhost",
-        port=3306,
-        database="f1",
-    )
-    return create_engine(url)
+    db_path = Path(__file__).resolve().parent / "f1_cloud.db"
+    return create_engine(f"sqlite:///{db_path}")
 
 
 @st.cache_data(ttl=600)
@@ -192,7 +186,7 @@ elif choice == INVESTIGATIONS[2]:
             ELSE 'Outside Top 10'
         END AS pos_bucket,
         COUNT(*) AS driver_count,
-        ROUND(AVG(CAST(r.starting_grid AS SIGNED) - CAST(r.finishing_pos AS SIGNED)), 1) AS avg_positions_gained
+        ROUND(AVG(CAST(r.starting_grid AS INTEGER) - CAST(r.finishing_pos AS INTEGER)), 1) AS avg_positions_gained
     FROM Results r
     JOIN Sessions s ON r.session_id = s.session_id
     WHERE s.year = :year
