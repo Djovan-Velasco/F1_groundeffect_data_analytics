@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+cache/
+*cache*/
+*.ff1cache
+*.pkl
+*.parquet
+*.csv
+*.db
+*.sqlite
+.DS_Store
